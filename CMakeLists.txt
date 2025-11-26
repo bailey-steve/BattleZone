@@ -43,6 +43,41 @@ target_link_libraries(BattleZone
 # Enable testing
 enable_testing()
 
+# Find Google Test
+find_package(GTest)
+
+if(NOT GTest_FOUND)
+    # If GTest is not found, download it
+    include(FetchContent)
+    FetchContent_Declare(
+        googletest
+        GIT_REPOSITORY https://github.com/google/googletest.git
+        GIT_TAG release-1.12.1
+    )
+    # For Windows: Prevent overriding the parent project's compiler/linker settings
+    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(googletest)
+endif()
+
+# Unit tests
+add_executable(unit_tests
+    tests/unit/test_math.cpp
+    tests/unit/test_collision.cpp
+    tests/unit/test_projectile.cpp
+    src/game/Projectile.cpp
+    src/renderer/Renderer.cpp
+    src/core/Window.cpp
+    src/core/Camera.cpp
+)
+
+if(GTest_FOUND)
+    target_link_libraries(unit_tests GTest::GTest GTest::Main ${SDL2_LIBRARIES} ${OPENGL_LIBRARIES} GL dl)
+else()
+    target_link_libraries(unit_tests gtest gtest_main ${SDL2_LIBRARIES} ${OPENGL_LIBRARIES} GL dl)
+endif()
+
+add_test(NAME UnitTests COMMAND unit_tests)
+
 # Integration tests executable
 add_executable(integration_tests
     tests/integration/test_rendering.cpp
